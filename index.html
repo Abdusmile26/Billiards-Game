@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0A0A0A">
+    <title>لعبة البلياردو 3D - Pool Game</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+</head>
+<body>
+    <!-- Splash Screen -->
+    <div id="splash-screen" class="splash-screen active">
+        <div class="splash-background"></div>
+        <div class="splash-content">
+            <h1 class="game-logo">🎱 POOL MASTER 3D</h1>
+            <p class="game-subtitle">لعبة البلياردو الاحترافية</p>
+            <div class="menu-buttons">
+                <button class="menu-btn" data-mode="ai">
+                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="9" cy="7" r="4"></circle>
+                        <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                    </svg>
+                    العب ضد الكمبيوتر
+                </button>
+                <button class="menu-btn" data-mode="two-player">
+                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="9" cy="7" r="4"></circle>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                    </svg>
+                    لاعبان
+                </button>
+                <button class="menu-btn" id="settings-btn">
+                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M12 1v6m0 6v6m6-12l-4.33 2.5M10.33 14.5L6 17m6-12l4.33 2.5M13.67 14.5L18 17"></path>
+                    </svg>
+                    الإعدادات
+                </button>
+            </div>
+            <div class="difficulty-selector hidden" id="difficulty-selector">
+                <h3>اختر مستوى الصعوبة:</h3>
+                <div class="difficulty-buttons">
+                    <button class="difficulty-btn" data-level="easy">سهل</button>
+                    <button class="difficulty-btn" data-level="medium">متوسط</button>
+                    <button class="difficulty-btn" data-level="hard">صعب</button>
+                </div>
+                <button class="back-btn">رجوع</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Canvas -->
+    <div id="game-container" class="game-container">
+        <canvas id="game-canvas"></canvas>
+        
+        <!-- HUD -->
+        <div class="hud">
+            <!-- Player 1 Score Panel -->
+            <div class="player-panel player-1-panel" id="player1-panel">
+                <div class="player-avatar">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <circle cx="12" cy="8" r="4"></circle>
+                        <path d="M3 21v-2a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v2"></path>
+                    </svg>
+                </div>
+                <div class="player-info">
+                    <h2 class="player-name" id="player1-name">اللاعب 1</h2>
+                    <div class="player-score" id="player1-score">0</div>
+                    <div class="player-balls" id="player1-balls"></div>
+                </div>
+            </div>
+
+            <!-- Player 2 Score Panel -->
+            <div class="player-panel player-2-panel" id="player2-panel">
+                <div class="player-avatar">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <circle cx="12" cy="8" r="4"></circle>
+                        <path d="M3 21v-2a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v2"></path>
+                    </svg>
+                </div>
+                <div class="player-info">
+                    <h2 class="player-name" id="player2-name">اللاعب 2</h2>
+                    <div class="player-score" id="player2-score">0</div>
+                    <div class="player-balls" id="player2-balls"></div>
+                </div>
+            </div>
+
+            <!-- Turn Indicator -->
+            <div class="turn-indicator" id="turn-indicator">دور اللاعب 1</div>
+
+            <!-- Power Meter & Controls -->
+            <div class="controls-panel">
+                <button class="control-btn" id="reset-btn" title="إعادة التصويب">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path>
+                        <path d="M21 3v5h-5"></path>
+                        <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path>
+                        <path d="M3 21v-5h5"></path>
+                    </svg>
+                </button>
+                
+                <div class="power-meter-container">
+                    <label class="power-label">القوة</label>
+                    <div class="power-meter-track">
+                        <div class="power-meter-fill" id="power-fill"></div>
+                    </div>
+                    <input type="range" id="power-slider" min="0" max="100" value="50" class="power-slider">
+                </div>
+
+                <button class="control-btn" id="menu-btn" title="القائمة">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Shoot Button -->
+            <button class="shoot-btn" id="shoot-btn">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                    <circle cx="12" cy="12" r="10"></circle>
+                </svg>
+                <span>اضرب</span>
+            </button>
+        </div>
+
+        <!-- Game Over Modal -->
+        <div class="modal hidden" id="game-over-modal">
+            <div class="modal-content">
+                <h2 class="modal-title">🏆 انتهت اللعبة!</h2>
+                <div class="winner-announcement" id="winner-text"></div>
+                <div class="game-stats" id="game-stats"></div>
+                <div class="modal-buttons">
+                    <button class="modal-btn primary" id="play-again-btn">العب مرة أخرى</button>
+                    <button class="modal-btn secondary" id="main-menu-btn">القائمة الرئيسية</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pause Menu -->
+        <div class="modal hidden" id="pause-modal">
+            <div class="modal-content">
+                <h2 class="modal-title">متوقف مؤقتاً</h2>
+                <div class="modal-buttons">
+                    <button class="modal-btn primary" id="resume-btn">استمرار</button>
+                    <button class="modal-btn secondary" id="restart-btn">إعادة بدء</button>
+                    <button class="modal-btn secondary" id="exit-btn">الخروج للقائمة</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Three.js Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <!-- Service Worker Registration -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(registration => console.log('SW registered:', registration))
+                    .catch(error => console.log('SW registration failed:', error));
+            });
+        }
+    </script>
+    
+    <!-- Game Script -->
+    <script src="game.js"></script>
+</body>
+</html>
